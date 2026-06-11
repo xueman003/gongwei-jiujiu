@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工位急救包</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=DM+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F5F2EC; --bg2: #EDEAE2; --bg3: #E3DFD5;
+    --ink: #1C1A16; --ink2: #5A5750; --ink3: #9A968E;
+    --accent: #C4521A; --accent2: #E8956A;
+    --border: #D4D0C8; --card: #FDFAF5; --success: #3A7D5A;
+    --serif: 'Noto Serif SC', serif;
+    --sans: 'Noto Sans SC', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); min-height: 100vh; }
+
+  /* Header */
+  .header {
+    background: var(--ink); color: var(--bg);
+    padding: 20px 40px; display: flex; align-items: baseline; gap: 16px;
+    border-bottom: 3px solid var(--accent);
+  }
+  .header-left { display: flex; align-items: baseline; gap: 16px; flex: 1; }
+  .header-title { font-family: var(--serif); font-size: 22px; font-weight: 600; letter-spacing: 0.02em; cursor: pointer; }
+  .header-title:hover { opacity: 0.8; }
+  .header-sub { font-size: 12px; color: var(--ink3); font-family: var(--mono); letter-spacing: 0.05em; }
+  .back-btn {
+    display: none; align-items: center; gap: 6px;
+    font-size: 12px; font-family: var(--mono); color: var(--ink3);
+    background: none; border: 1px solid rgba(255,255,255,0.15);
+    padding: 5px 12px; border-radius: 3px; cursor: pointer;
+    letter-spacing: 0.05em; transition: all 0.15s;
+  }
+  .back-btn:hover { color: var(--bg); border-color: rgba(255,255,255,0.4); }
+
+  /* API bar */
+  .api-bar {
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    padding: 10px 40px; display: flex; align-items: center; gap: 12px;
+  }
+  .api-label { font-size: 11px; font-family: var(--mono); color: var(--ink3); white-space: nowrap; letter-spacing: 0.05em; }
+  .api-input {
+    flex: 1; max-width: 380px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 6px 12px; font-family: var(--mono); font-size: 12px; color: var(--ink);
+    outline: none; transition: border-color 0.2s;
+  }
+  .api-input:focus { border-color: var(--accent); }
+  .api-status { font-size: 11px; font-family: var(--mono); color: var(--ink3); }
+  .api-status.ok { color: var(--success); }
+
+  /* ===== HOME PAGE ===== */
+  #homePage { display: block; }
+  .home-hero {
+    padding: 60px 40px 40px;
+    max-width: 800px; margin: 0 auto;
+  }
+  .home-eyebrow {
+    font-size: 11px; font-family: var(--mono); letter-spacing: 0.15em;
+    color: var(--ink3); margin-bottom: 16px;
+  }
+  .home-headline {
+    font-family: var(--serif); font-size: 36px; font-weight: 600;
+    line-height: 1.4; color: var(--ink); margin-bottom: 12px;
+  }
+  .home-headline span { color: var(--accent); }
+  .home-desc {
+    font-size: 15px; color: var(--ink2); line-height: 1.8; max-width: 520px;
+  }
+
+  .scene-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 20px; padding: 40px; max-width: 960px; margin: 0 auto;
+  }
+  .scene-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 28px 24px; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .scene-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    border-color: var(--accent2);
+  }
+  .scene-num {
+    font-size: 11px; font-family: var(--mono); letter-spacing: 0.1em;
+    color: var(--ink3);
+  }
+  .scene-icon { font-size: 32px; line-height: 1; }
+  .scene-name {
+    font-family: var(--serif); font-size: 20px; font-weight: 600; color: var(--ink);
+  }
+  .scene-desc { font-size: 13px; color: var(--ink2); line-height: 1.7; }
+  .scene-tag {
+    display: inline-block; margin-top: 4px;
+    padding: 3px 10px; border-radius: 2px; font-size: 11px;
+    font-family: var(--mono); background: var(--bg2); color: var(--ink3);
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== SCENE PAGES ===== */
+  .scene-page { display: none; }
+  .scene-page.active { display: block; }
+  .scene-layout {
+    display: grid; grid-template-columns: 420px 1fr;
+    min-height: calc(100vh - 105px);
+  }
+  .left-panel {
+    background: var(--card); border-right: 1px solid var(--border);
+    padding: 32px 32px 40px; display: flex; flex-direction: column; gap: 22px;
+  }
+
+  .section-label {
+    font-size: 10px; font-family: var(--mono); letter-spacing: 0.12em;
+    color: var(--ink3); text-transform: uppercase; margin-bottom: 8px;
+  }
+  .field-group { display: flex; flex-direction: column; gap: 6px; }
+  .field-label { font-size: 13px; font-weight: 500; color: var(--ink2); }
+
+  textarea, input[type=text] {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 4px;
+    padding: 10px 14px; font-family: var(--sans); font-size: 14px; color: var(--ink);
+    outline: none; transition: border-color 0.2s, background 0.2s; resize: none; width: 100%;
+  }
+  textarea:focus, input[type=text]:focus { border-color: var(--accent); background: var(--card); }
+  textarea { line-height: 1.6; }
+
+  .seg-group {
+    display: flex; border: 1px solid var(--border); border-radius: 4px;
+    overflow: hidden; background: var(--bg);
+  }
+  .seg-btn {
+    flex: 1; padding: 8px 6px; font-size: 12px; font-family: var(--sans);
+    color: var(--ink2); background: transparent; border: none;
+    border-right: 1px solid var(--border); cursor: pointer;
+    transition: background 0.15s, color 0.15s; text-align: center; line-height: 1.3;
+  }
+  .seg-btn:last-child { border-right: none; }
+  .seg-btn.active { background: var(--ink); color: var(--bg); font-weight: 500; }
+  .seg-btn:not(.active):hover { background: var(--bg2); }
+
+  .count-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .count-btn {
+    padding: 7px 14px; font-size: 13px; font-family: var(--mono);
+    border: 1px solid var(--border); border-radius: 4px;
+    background: var(--bg); color: var(--ink2); cursor: pointer; transition: all 0.15s;
+  }
+  .count-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .count-btn:not(.active):hover { background: var(--bg2); }
+
+  .submit-btn {
+    margin-top: 4px; padding: 14px; background: var(--accent); color: #fff;
+    border: none; border-radius: 4px; font-family: var(--serif); font-size: 15px;
+    font-weight: 600; cursor: pointer; transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.03em;
+  }
+  .submit-btn:hover { background: #B34718; }
+  .submit-btn:active { transform: scale(0.99); }
+  .submit-btn:disabled { background: var(--ink3); cursor: not-allowed; }
+  .btn-inner { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .spinner {
+    width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff; border-radius: 50%;
+    animation: spin 0.7s linear infinite; display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .divider { height: 1px; background: var(--border); }
+
+  /* 体验模式提示条 */
+  .demo-bar {
+    background: #FFF8F0; border-bottom: 1px solid #F5D4B0;
+    padding: 8px 40px; display: flex; align-items: center; gap: 10px;
+    font-size: 12px; color: #8A5A10; font-family: var(--mono);
+  }
+  .demo-bar-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); flex-shrink: 0; }
+  .demo-bar a { color: var(--accent); text-decoration: underline; cursor: pointer; }
+  @media (max-width: 800px) { .demo-bar { padding: 8px 16px; } }
+  .btn-row { display: flex; gap: 10px; }
+  .reset-btn {
+    flex: 0 0 auto; padding: 14px 18px; background: transparent;
+    color: var(--ink3); border: 1px solid var(--border); border-radius: 4px;
+    font-family: var(--serif); font-size: 14px; cursor: pointer;
+    transition: all 0.15s; white-space: nowrap;
+  }
+  .reset-btn:hover { color: var(--ink); border-color: var(--ink2); background: var(--bg2); }
+
+  /* Result components */
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; flex: 1; gap: 16px; min-height: 400px; opacity: 0.45;
+  }
+  .empty-icon { font-size: 44px; line-height: 1; }
+  .empty-text { font-family: var(--serif); font-size: 15px; color: var(--ink2); text-align: center; line-height: 1.8; }
+
+  .strategy-card {
+    background: var(--ink); color: var(--bg); border-radius: 6px;
+    padding: 20px 24px; animation: fadeUp 0.4s ease both;
+  }
+  .strategy-label { font-size: 10px; font-family: var(--mono); letter-spacing: 0.12em; color: var(--accent2); margin-bottom: 8px; }
+  .strategy-text { font-family: var(--serif); font-size: 15px; line-height: 1.8; color: #F5F2EC; }
+
+  .results-grid { display: flex; flex-direction: column; gap: 16px; }
+  .result-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+    overflow: hidden; animation: fadeUp 0.4s ease both; transition: box-shadow 0.2s;
+  }
+  .result-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .result-card:nth-child(2) { animation-delay: 0.08s; }
+  .result-card:nth-child(3) { animation-delay: 0.16s; }
+  .result-card:nth-child(4) { animation-delay: 0.24s; }
+
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px; border-bottom: 1px solid var(--border); background: var(--bg2);
+  }
+  .tone-tag { display: inline-block; padding: 2px 10px; border-radius: 2px; font-size: 11px; font-family: var(--mono); letter-spacing: 0.05em; }
+  .tone-pro { background: #D4E4F0; color: #1A4A70; }
+  .tone-empathy { background: #D4EAD9; color: #2A6040; }
+  .tone-light { background: #FFF0D4; color: #8A5A10; }
+  .tone-humble { background: #EDE4F4; color: #5A3080; }
+  .tone-notice { background: #D4E4F0; color: #1A4A70; }
+  .tone-advice { background: #D4EAD9; color: #2A6040; }
+
+  .copy-btn {
+    padding: 4px 12px; font-size: 11px; font-family: var(--mono);
+    background: transparent; border: 1px solid var(--border); border-radius: 3px;
+    color: var(--ink2); cursor: pointer; transition: all 0.15s; letter-spacing: 0.03em;
+  }
+  .copy-btn:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .copy-btn.copied { background: var(--success); color: #fff; border-color: var(--success); }
+
+  .card-body { padding: 20px; font-size: 14px; line-height: 1.9; color: var(--ink); white-space: pre-wrap; word-break: break-all; }
+
+  .error-card {
+    background: #FFF0ED; border: 1px solid #F5C4B8; border-radius: 6px;
+    padding: 16px 20px; font-size: 13px; color: #8A3010;
+    font-family: var(--mono); animation: fadeUp 0.3s ease both;
+  }
+
+  /* 场景三特有：建议卡片 */
+  .advice-section { display: flex; flex-direction: column; gap: 12px; animation: fadeUp 0.4s ease both; }
+  .advice-block {
+    background: var(--card); border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+  }
+  .advice-block-header {
+    padding: 10px 20px; background: var(--bg2); border-bottom: 1px solid var(--border);
+    font-size: 11px; font-family: var(--mono); letter-spacing: 0.08em; color: var(--ink2);
+  }
+  .advice-block-body { padding: 18px 20px; font-size: 14px; line-height: 1.9; color: var(--ink); white-space: pre-wrap; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== 历史记录 ===== */
+  .right-col { display: flex; flex-direction: column; overflow: hidden; }
+  .right-panel-wrap { position: relative; overflow: hidden; flex: 1; display: flex; flex-direction: column; }
+  .right-panel { flex: 1; padding: 24px 40px; display: flex; flex-direction: column; gap: 24px; overflow-y: auto; transition: transform 0.35s cubic-bezier(.4,0,.2,1), opacity 0.3s; min-height: 0; }
+  .right-panel.slide-out { transform: translateX(-32px); opacity: 0; pointer-events: none; }
+
+  .history-panel {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: var(--bg); padding: 20px 32px;
+    transform: translateX(100%); opacity: 0;
+    transition: transform 0.35s cubic-bezier(.4,0,.2,1), opacity 0.3s;
+    overflow-y: auto; display: flex; flex-direction: column; gap: 16px;
+  }
+  .history-panel.visible { transform: translateX(0); opacity: 1; }
+
+  .history-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .history-title { font-family: var(--serif); font-size: 16px; font-weight: 600; }
+  .history-clear {
+    font-size: 11px; font-family: var(--mono); color: var(--ink3);
+    background: none; border: 1px solid var(--border); border-radius: 3px;
+    padding: 3px 10px; cursor: pointer; transition: all 0.15s;
+  }
+  .history-clear:hover { color: #8A3010; border-color: #F5C4B8; background: #FFF0ED; }
+
+  .history-empty { text-align: center; padding: 60px 0; color: var(--ink3); font-size: 13px; font-family: var(--mono); }
+
+  .history-item {
+    background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+    overflow: hidden; cursor: pointer; transition: box-shadow 0.2s, border-color 0.2s;
+  }
+  .history-item:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.07); border-color: var(--accent2); }
+  .history-item-header {
+    padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+  }
+  .history-item-meta { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+  .history-scene-tag {
+    font-size: 10px; font-family: var(--mono); padding: 2px 8px;
+    border-radius: 2px; white-space: nowrap; flex-shrink: 0;
+  }
+  .htag-nudge { background: #D4E4F0; color: #1A4A70; }
+  .htag-notice { background: #FFF0D4; color: #8A5A10; }
+  .htag-advice { background: #D4EAD9; color: #2A6040; }
+  .history-summary { font-size: 13px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history-time { font-size: 11px; font-family: var(--mono); color: var(--ink3); white-space: nowrap; flex-shrink: 0; }
+  .history-item-body { display: none; border-top: 1px solid var(--border); padding: 16px; }
+  .history-item-body.open { display: block; }
+  .history-result-block { margin-bottom: 14px; }
+  .history-result-block:last-child { margin-bottom: 0; }
+  .history-result-label {
+    font-size: 10px; font-family: var(--mono); letter-spacing: 0.1em;
+    color: var(--ink3); margin-bottom: 6px;
+  }
+  .history-result-text {
+    font-size: 13px; line-height: 1.8; color: var(--ink);
+    white-space: pre-wrap; word-break: break-all;
+    background: var(--bg); border-radius: 4px; padding: 10px 14px;
+    border: 1px solid var(--border);
+  }
+
+  /* 历史按钮 */
+  .scene-toolbar {
+    display: flex; align-items: center; justify-content: flex-end;
+    padding: 10px 32px 0;
+  }
+  .history-btn {
+    font-size: 11px; font-family: var(--mono); letter-spacing: 0.06em;
+    color: var(--ink3); background: none; border: 1px solid var(--border);
+    border-radius: 3px; padding: 4px 12px; cursor: pointer; transition: all 0.15s;
+  }
+  .history-btn:hover { color: var(--ink); border-color: var(--ink2); }
+  .history-btn.active { color: var(--accent); border-color: var(--accent2); background: #FFF5F0; }
+
+  @media (max-width: 800px) {
+    .scene-toolbar { padding: 10px 16px 0; }
+    .history-panel { padding: 20px 16px; }
+  }
+
+  /* 悬浮返回按钮（移动端） */
+  .float-back {
+    display: none;
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: var(--bg);
+    padding: 12px 28px; border-radius: 999px; border: none;
+    font-family: var(--serif); font-size: 14px; font-weight: 600;
+    cursor: pointer; z-index: 99;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+    white-space: nowrap;
+    opacity: 1;
+    transition: background 0.2s, opacity 0.3s, transform 0.3s;
+  }
+  .float-back.hidden {
+    opacity: 0;
+    transform: translateX(-50%) translateY(12px);
+    pointer-events: none;
+  }
+  .float-back:active { transform: translateX(-50%) scale(0.97); }
+  @media (max-width: 800px) {
+    .float-back { display: block; }
+    .back-btn { display: none !important; }
+  }
+
+  @media (max-width: 800px) {
+    /* Header */
+    .header { padding: 14px 16px; gap: 8px; }
+    .header-title { font-size: 18px; }
+    .header-sub { display: none; }
+    .back-btn { padding: 4px 10px; font-size: 11px; }
+
+    /* API bar */
+    .api-bar { padding: 8px 16px; gap: 8px; }
+    .api-input { max-width: 100%; font-size: 11px; }
+
+    /* Home */
+    .home-hero { padding: 32px 16px 20px; }
+    .home-headline { font-size: 26px; }
+    .home-desc { font-size: 14px; }
+    .scene-grid { grid-template-columns: 1fr; padding: 16px; gap: 12px; }
+    .scene-card { padding: 20px 18px; }
+    .scene-name { font-size: 18px; }
+
+    /* Scene layout: 单列，表单在上结果在下 */
+    .scene-layout { grid-template-columns: 1fr; }
+    .left-panel {
+      border-right: none; border-bottom: 1px solid var(--border);
+      padding: 20px 16px 24px; gap: 18px;
+    }
+    .right-panel { padding: 20px 16px; min-height: 300px; }
+
+    /* 选项按钮自动换行 */
+    .seg-group { flex-wrap: wrap; }
+    .seg-btn { flex: 1 1 auto; min-width: 60px; font-size: 12px; border-right: none; border-bottom: 1px solid var(--border); }
+    .seg-btn:last-child { border-bottom: none; }
+
+    .count-row { flex-wrap: wrap; }
+    .count-btn { font-size: 12px; padding: 6px 12px; }
+
+    /* 场景三困惑按钮 */
+    #adviceType button { font-size: 13px; padding: 10px 12px; }
+
+    /* 结果卡片 */
+    .card-body { padding: 14px 16px; font-size: 13px; }
+    .card-header { padding: 10px 16px; }
+    .strategy-card { padding: 16px 18px; }
+    .strategy-text { font-size: 14px; }
+    .advice-block-body { padding: 14px 16px; font-size: 13px; }
+
+    /* 提交按钮 */
+    .submit-btn { font-size: 14px; padding: 13px; }
+
+    /* 空状态 */
+    .empty-state { min-height: 200px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="header-title" onclick="goHome()">工位急救包</div>
+    <div class="header-sub" id="headerSub">职场高情商助手</div>
+  </div>
+  <button class="back-btn" id="backBtn" onclick="goHome()">← 返回首页</button>
+</div>
+
+<div class="api-bar" style="display:none">
+  <span class="api-label">API PROXY</span>
+  <input class="api-input" type="text" id="apiProxy" value="/api/generate" autocomplete="off">
+  <span class="api-status" id="apiStatus">已内嵌</span>
+</div>
+
+<div class="demo-bar" id="demoBar">
+  <div class="demo-bar-dot"></div>
+  <span>当前为体验模式，展示预设示例。部署后会自动调用内嵌代理；DeepSeek Key 只保存在服务端。</span>
+</div>
+<!-- ===== HOME PAGE ===== -->
+<div id="homePage">
+  <div class="home-hero">
+    <div class="home-eyebrow">GONGWEI JIJIU · 工位急救包</div>
+    <div class="home-headline">不是不会说，<br>是没人<span>帮你想</span></div>
+    <div class="home-desc">为不擅长表达的职场人设计。选一个场景，把情况告诉我，剩下的交给我。</div>
+  </div>
+
+  <div class="scene-grid">
+    <div class="scene-card" onclick="goScene('nudge')">
+      <div class="scene-num">01</div>
+      <div class="scene-icon">📨</div>
+      <div class="scene-name">高情商催人</div>
+      <div class="scene-desc">有些话知道该说，就是不知道怎么开口。四种风格任你选，总有一个说得出口。</div>
+      <span class="scene-tag">催进度 · 推协作</span>
+    </div>
+    <div class="scene-card" onclick="goScene('notice')">
+      <div class="scene-num">02</div>
+      <div class="scene-icon">📋</div>
+      <div class="scene-name">部门通知</div>
+      <div class="scene-desc">脑子里有意思，手上打不出来。把你想说的告诉我，我帮你整理成一条可以直接发出去的通知。</div>
+      <span class="scene-tag">通知 · 公告 · 对齐</span>
+    </div>
+    <div class="scene-card" onclick="goScene('advice')">
+      <div class="scene-num">03</div>
+      <div class="scene-icon">🤔</div>
+      <div class="scene-name">我该怎么办</div>
+      <div class="scene-desc">职场里很多事没有标准答案，但总有更稳的走法。说说你的情况，帮你理清楚再行动。</div>
+      <span class="scene-tag">决策 · 判断 · 策略</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 场景一：高情商催人 ===== -->
+<div id="nudgePage" class="scene-page">
+  <div class="scene-layout">
+    <div class="left-panel">
+      <div>
+        <div class="section-label">基本情况</div>
+        <div class="field-group" style="margin-bottom:18px">
+          <div class="field-label">你要推进什么事？</div>
+          <textarea id="nudgeTask" rows="3" placeholder="例：请对方提供上周的数据报告，用于月度复盘会议"></textarea>
+        </div>
+        <div class="field-group" style="margin-bottom:18px">
+          <div class="field-label">对方是？</div>
+          <div class="seg-group" id="nudgeRelation">
+            <button class="seg-btn active" data-val="平级同事">平级同事</button>
+            <button class="seg-btn" data-val="上级">上级</button>
+            <button class="seg-btn" data-val="下级">下级</button>
+            <button class="seg-btn" data-val="跨部门">跨部门</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">沟通渠道</div>
+          <div class="seg-group" id="nudgeChannel">
+            <button class="seg-btn active" data-val="线上（文字消息）">线上</button>
+            <button class="seg-btn" data-val="线下（当面沟通）">线下</button>
+          </div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div>
+        <div class="section-label">催了几次？</div>
+        <div class="count-row" id="nudgeCount">
+          <button class="count-btn active" data-val="第一次催">第一次</button>
+          <button class="count-btn" data-val="已催过1次">催过1次</button>
+          <button class="count-btn" data-val="已催过2次">催过2次</button>
+          <button class="count-btn" data-val="已催过3次以上">3次以上</button>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">Deadline</div>
+        <div class="seg-group" id="nudgeDeadline">
+          <button class="seg-btn active" data-val="不紧急">不紧急</button>
+          <button class="seg-btn" data-val="3天内">3天内</button>
+          <button class="seg-btn" data-val="明天">明天</button>
+          <button class="seg-btn" data-val="今天">今天！</button>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">补充（可选）</div>
+        <input type="text" id="nudgeExtra" placeholder="例：对方最近在忙某个项目，或其他背景">
+      </div>
+      <div class="btn-row">
+        <button class="submit-btn" style="flex:1" id="nudgeBtn" onclick="generateNudge()">
+          <div class="btn-inner"><div class="spinner" id="nudgeSpinner"></div><span id="nudgeBtnText">生成催人话术</span></div>
+        </button>
+        <button class="reset-btn" id="nudgeResetBtn" onclick="resetNudge()" style="display:none">重新填写</button>
+      </div>
+    </div>
+    <div class="right-col">
+      <div class="scene-toolbar">
+        <button class="history-btn" id="nudgeHistBtn" onclick="toggleHistory('nudge')">历史记录</button>
+      </div>
+      <div class="right-panel-wrap">
+        <div class="right-panel" id="nudgeResult">
+      <div class="empty-state"><div class="empty-icon">📨</div><div class="empty-text">填写左侧信息<br>生成四种风格的催人话术</div></div>
+    </div>
+        <div class="history-panel" id="nudgeHistory"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 场景二：部门通知 ===== -->
+<div id="noticePage" class="scene-page">
+  <div class="scene-layout">
+    <div class="left-panel">
+      <div>
+        <div class="section-label">通知内容</div>
+        <div class="field-group" style="margin-bottom:18px">
+          <div class="field-label">要通知什么事？</div>
+          <textarea id="noticeContent" rows="4" placeholder="例：本周五下午3点在301会议室开月度复盘会，所有人必须参加，提前准备好本月数据"></textarea>
+        </div>
+        <div class="field-group" style="margin-bottom:18px">
+          <div class="field-label">通知对象</div>
+          <div class="seg-group" id="noticeTarget">
+            <button class="seg-btn active" data-val="全体成员">全体成员</button>
+            <button class="seg-btn" data-val="部分同事">部分同事</button>
+            <button class="seg-btn" data-val="新同事">新同事</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field-label">紧急程度</div>
+          <div class="seg-group" id="noticeUrgency">
+            <button class="seg-btn active" data-val="普通通知">普通</button>
+            <button class="seg-btn" data-val="较紧急">较紧急</button>
+            <button class="seg-btn" data-val="非常紧急">非常紧急</button>
+          </div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div>
+        <div class="section-label">语气偏好</div>
+        <div class="seg-group" id="noticeTone">
+          <button class="seg-btn active" data-val="正式严肃">正式严肃</button>
+          <button class="seg-btn" data-val="友好平和">友好平和</button>
+        </div>
+      </div>
+      <div>
+        <div class="section-label">补充（可选）</div>
+        <input type="text" id="noticeExtra" placeholder="例：需要大家回复确认，或有特定执行时间">
+      </div>
+      <div class="btn-row">
+        <button class="submit-btn" style="flex:1" id="noticeBtn" onclick="generateNotice()">
+          <div class="btn-inner"><div class="spinner" id="noticeSpinner"></div><span id="noticeBtnText">生成通知文本</span></div>
+        </button>
+        <button class="reset-btn" id="noticeResetBtn" onclick="resetNotice()" style="display:none">重新填写</button>
+      </div>
+    </div>
+    <div class="right-col">
+      <div class="scene-toolbar">
+        <button class="history-btn" id="noticeHistBtn" onclick="toggleHistory('notice')">历史记录</button>
+      </div>
+      <div class="right-panel-wrap">
+        <div class="right-panel" id="noticeResult">
+      <div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">填写左侧信息<br>生成可直接发出的通知</div></div>
+    </div>
+        <div class="history-panel" id="noticeHistory"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 场景三：我该怎么办 ===== -->
+<div id="advicePage" class="scene-page">
+  <div class="scene-layout">
+    <div class="left-panel">
+      <div>
+        <div class="section-label">说说情况</div>
+        <div class="field-group" style="margin-bottom:18px">
+          <div class="field-label">遇到什么事了？</div>
+          <textarea id="adviceSituation" rows="4" placeholder="尽量说清楚：谁让你做什么、你现在的顾虑是什么、已经做了什么动作"></textarea>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div>
+        <div class="section-label">你的顾虑（可选）</div>
+        <input type="text" id="adviceWorry" placeholder="例：怕得罪人、怕背锅、怕显得能力不行">
+      </div>
+      <div class="btn-row">
+        <button class="submit-btn" style="flex:1" id="adviceBtn" onclick="generateAdvice()">
+          <div class="btn-inner"><div class="spinner" id="adviceSpinner"></div><span id="adviceBtnText">帮我分析一下</span></div>
+        </button>
+        <button class="reset-btn" id="adviceResetBtn" onclick="resetAdvice()" style="display:none">重新填写</button>
+      </div>
+    </div>
+    <div class="right-col">
+      <div class="scene-toolbar">
+        <button class="history-btn" id="adviceHistBtn" onclick="toggleHistory('advice')">历史记录</button>
+      </div>
+      <div class="right-panel-wrap">
+        <div class="right-panel" id="adviceResult">
+      <div class="empty-state"><div class="empty-icon">🤔</div><div class="empty-text">填写左侧信息<br>给你具体的判断和建议</div></div>
+    </div>
+        <div class="history-panel" id="adviceHistory"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== API PROXY =====
+const DEFAULT_API_PROXY = '/api/generate';
+const ACCESS_CODE_KEY = 'gongwei_access_code';
+const apiProxyInput = document.getElementById('apiProxy');
+const apiStatus = document.getElementById('apiStatus');
+
+function getApiProxy() {
+  return apiProxyInput?.value.trim() || DEFAULT_API_PROXY;
+}
+
+function updateDemoBar() {
+  const v = getApiProxy();
+  const bar = document.getElementById('demoBar');
+  if (bar) bar.style.display = isProxyConfigured() ? 'none' : 'flex';
+}
+
+function isProxyConfigured() {
+  const v = getApiProxy();
+  return v.startsWith('/api/') || v.startsWith('https://') || v.startsWith('http://localhost') || v.startsWith('http://127.0.0.1');
+}
+
+if (apiProxyInput) {
+  apiProxyInput.value = DEFAULT_API_PROXY;
+  apiStatus.textContent = '已内嵌 ✓';
+  apiStatus.className = 'api-status ok';
+}
+updateDemoBar();
+
+// ===== NAVIGATION =====
+function goHome() {
+  document.getElementById('homePage').style.display = 'block';
+  document.querySelectorAll('.scene-page').forEach(p => p.classList.remove('active'));
+  document.getElementById('backBtn').style.display = 'none';
+  document.getElementById('floatBack').style.display = 'none';
+  document.getElementById('headerSub').textContent = '职场高情商助手';
+}
+
+function goScene(scene) {
+  document.getElementById('homePage').style.display = 'none';
+  document.querySelectorAll('.scene-page').forEach(p => p.classList.remove('active'));
+  document.getElementById(scene + 'Page').classList.add('active');
+  document.getElementById('backBtn').style.display = 'flex';
+  document.getElementById('floatBack').style.display = 'block';
+  const names = { nudge: '高情商催人', notice: '部门通知', advice: '我该怎么办' };
+  document.getElementById('headerSub').textContent = names[scene];
+  // 进入场景时自动展示示例
+  if (!isProxyConfigured()) {
+    if (scene === 'nudge') showNudgeDemo();
+    else if (scene === 'notice') showNoticeDemo();
+    else if (scene === 'advice') showAdviceDemo();
+  }
+}
+
+// ===== CONTROLS =====
+function initSeg(id) {
+  const g = document.getElementById(id);
+  if (!g) return;
+  g.querySelectorAll('.seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      g.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+}
+['nudgeRelation','nudgeChannel','nudgeDeadline','noticeTarget','noticeUrgency','noticeTone'].forEach(initSeg);
+
+function initCount(id) {
+  const g = document.getElementById(id);
+  if (!g) return;
+  g.querySelectorAll('.count-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      g.querySelectorAll('.count-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+}
+['nudgeCount'].forEach(initCount);
+
+function getVal(id) {
+  const el = document.getElementById(id);
+  if (!el) return '';
+  const active = el.querySelector('.active');
+  return active ? active.dataset.val : '';
+}
+
+// ===== CALL API =====
+async function callModel(prompt) {
+  const proxyUrl = getApiProxy();
+  if (!isProxyConfigured()) throw new Error('请先配置你自己的后端代理地址');
+  const accessCode = getAccessCode();
+  const response = await fetch(proxyUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt, accessCode })
+  });
+  if (response.status === 401) {
+    sessionStorage.removeItem(ACCESS_CODE_KEY);
+    throw new Error('部门口令不正确，请重新输入');
+  }
+  if (!response.ok) {
+    let message = `HTTP ${response.status}`;
+    try {
+      const err = await response.json();
+      message = err.error?.message || err.message || message;
+    } catch {}
+    throw new Error(message);
+  }
+  const data = await response.json();
+  return data.text || data.content?.[0]?.text || data.message || '';
+}
+
+function getAccessCode() {
+  let code = sessionStorage.getItem(ACCESS_CODE_KEY) || '';
+  if (!code) {
+    code = prompt('请输入部门内部口令');
+    if (!code) throw new Error('需要输入部门内部口令后才能生成');
+    sessionStorage.setItem(ACCESS_CODE_KEY, code.trim());
+  }
+  return code;
+}
+
+function setLoading(btnId, spinnerId, textId, loading, defaultText) {
+  document.getElementById(btnId).disabled = loading;
+  document.getElementById(spinnerId).style.display = loading ? 'block' : 'none';
+  document.getElementById(textId).textContent = loading ? '生成中...' : defaultText;
+}
+
+function clearNode(el) {
+  el.replaceChildren();
+}
+
+function appendText(parent, className, text) {
+  const el = document.createElement('div');
+  el.className = className;
+  el.textContent = text || '';
+  parent.appendChild(el);
+  return el;
+}
+
+function createHeader(label, tagClass) {
+  const header = document.createElement('div');
+  header.className = 'card-header';
+  const tag = document.createElement('span');
+  tag.className = `tone-tag ${tagClass}`;
+  tag.textContent = label;
+  header.appendChild(tag);
+  return header;
+}
+
+function createCopyButton(text) {
+  const btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.type = 'button';
+  btn.textContent = '复制';
+  btn.addEventListener('click', () => copyText(btn, text));
+  return btn;
+}
+
+function appendStrategyCard(parent, label, text, subText) {
+  const card = document.createElement('div');
+  card.className = 'strategy-card';
+  appendText(card, 'strategy-label', label);
+  const body = appendText(card, 'strategy-text', text);
+  if (subText) {
+    body.style.fontSize = '13px';
+    body.style.opacity = '0.7';
+  }
+  parent.appendChild(card);
+  return card;
+}
+
+function appendResultCard(parent, label, tagClass, text) {
+  const card = document.createElement('div');
+  card.className = 'result-card';
+  const header = createHeader(label, tagClass);
+  header.appendChild(createCopyButton(text));
+  card.appendChild(header);
+  appendText(card, 'card-body', text);
+  parent.appendChild(card);
+}
+
+function appendAdviceBlock(parent, label, text) {
+  const block = document.createElement('div');
+  block.className = 'advice-block';
+  appendText(block, 'advice-block-header', label);
+  appendText(block, 'advice-block-body', text);
+  parent.appendChild(block);
+}
+
+function showError(parent, message) {
+  clearNode(parent);
+  const card = document.createElement('div');
+  card.className = 'error-card';
+  card.textContent = `出错了：${message}\n\n请检查后端代理是否可用，或切回体验模式查看示例。`;
+  parent.appendChild(card);
+}
+
+// ===== 场景一：催人 =====
+async function generateNudge() {
+  const task = document.getElementById('nudgeTask').value.trim();
+  if (!task) { alert('请描述你要推进的事情'); return; }
+  if (!isProxyConfigured()) { showNudgeDemo(); return; }
+  const relation = getVal('nudgeRelation'), channel = getVal('nudgeChannel');
+  const nudgeCount = getVal('nudgeCount'), deadline = getVal('nudgeDeadline');
+  const extra = document.getElementById('nudgeExtra').value.trim();
+
+  setLoading('nudgeBtn','nudgeSpinner','nudgeBtnText', true, '生成催人话术');
+  const resultEl = document.getElementById('nudgeResult');
+  clearNode(resultEl);
+
+  const prompt = `你是我的职场好朋友，熟悉互联网公司的日常沟通方式。我不太会说话，需要你帮我想怎么跟同事开口。
+
+情况是这样的：
+- 要推进的事：${task}
+- 对方是：${relation}
+- 怎么说：${channel}
+- 已经催过：${nudgeCount}
+- 紧急程度：${deadline}
+${extra ? `- 背景补充：${extra}` : ''}
+
+帮我想四种开口方式，按下面格式输出，不要有任何多余说明：
+
+【沟通策略】
+（一句话告诉我这次该怎么拿捏，不超过50字）
+
+【专业型】
+（条理清晰，让对方感觉你把事情都想清楚了，跟着做就行）
+
+【共情型】
+（先站在对方角度说一句，再提诉求，让对方觉得你理解他的处境）
+
+【活泼型】
+（轻松随意一点，像平时聊天，消解一下催人的尴尬感——但别过头，还是在说正事）
+
+【示弱型】
+（让对方觉得你需要他的帮助，而不是在催他——内向的人用这个往往比强推更管用）
+
+写的时候注意：
+- 直接输出消息内容，不要加任何标签或说明
+- 像真人发消息的感觉，口语化，短句为主，不要长篇大论
+- 线上的话可以分行发，像真实聊天记录一样；线下说话要自然流畅
+- 不要用"您"，用"你"就好
+- 不要用任何称呼（不要"X哥""X姐""X总"，直接说事）
+- 不要出现"希望""麻烦""劳烦""烦请"这类过于书面的客套词
+- 催过的次数越多，语气可以适当直接一些
+- 禁止出现居高临下的表达，比如"需要你配合""需要你这边推进一下""请你协助"
+- 用平等商量的口吻，比如"这事还差你那块""你那边方便的话先给我发一下"这种感觉`;
+
+  try {
+    const text = await callModel(prompt);
+    const strategyMatch = text.match(/【沟通策略】\s*([\s\S]*?)(?=【专业型】)/);
+    const proMatch = text.match(/【专业型】\s*([\s\S]*?)(?=【共情型】)/);
+    const empathyMatch = text.match(/【共情型】\s*([\s\S]*?)(?=【活泼型】)/);
+    const lightMatch = text.match(/【活泼型】\s*([\s\S]*?)(?=【示弱型】)/);
+    const humbleMatch = text.match(/【示弱型】\s*([\s\S]*?)$/);
+
+    // 保存历史
+    const histResults = [];
+    if (strategyMatch) histResults.push({ label: '沟通策略', content: strategyMatch[1].trim() });
+    if (proMatch) histResults.push({ label: '专业型', content: proMatch[1].trim() });
+    if (empathyMatch) histResults.push({ label: '共情型', content: empathyMatch[1].trim() });
+    if (lightMatch) histResults.push({ label: '活泼型', content: lightMatch[1].trim() });
+    if (humbleMatch) histResults.push({ label: '示弱型', content: humbleMatch[1].trim() });
+    saveHistory('nudge', task.slice(0, 30), histResults);
+
+    if (strategyMatch) {
+      appendStrategyCard(resultEl, 'STRATEGY · 沟通策略', strategyMatch[1].trim());
+    }
+    const versions = [
+      { match: proMatch, tag: 'tone-pro', tagText: '专业' },
+      { match: empathyMatch, tag: 'tone-empathy', tagText: '共情' },
+      { match: lightMatch, tag: 'tone-light', tagText: '活泼' },
+      { match: humbleMatch, tag: 'tone-humble', tagText: '示弱' },
+    ];
+    const grid = document.createElement('div');
+    grid.className = 'results-grid';
+    versions.forEach(({ match, tag, tagText }) => {
+      if (!match) return;
+      const content = match[1].trim();
+      appendResultCard(grid, tagText, tag, content);
+    });
+    resultEl.appendChild(grid);
+  } catch(e) {
+    showError(resultEl, e.message);
+  } finally {
+    document.getElementById('nudgeResetBtn').style.display = 'block';
+    setLoading('nudgeBtn','nudgeSpinner','nudgeBtnText', false, '生成催人话术');
+  }
+}
+
+// ===== 场景二：部门通知 =====
+async function generateNotice() {
+  const content = document.getElementById('noticeContent').value.trim();
+  if (!content) { alert('请描述通知内容'); return; }
+  if (!isProxyConfigured()) { showNoticeDemo(); return; }
+  const target = getVal('noticeTarget'), urgency = getVal('noticeUrgency');
+  const tone = getVal('noticeTone'), extra = document.getElementById('noticeExtra').value.trim();
+
+  setLoading('noticeBtn','noticeSpinner','noticeBtnText', true, '生成通知文本');
+  const resultEl = document.getElementById('noticeResult');
+  clearNode(resultEl);
+
+  const prompt = `你是我的职场助手，帮我把口头意思转成可以直接发出去的部门通知消息。
+
+情况：
+- 通知内容：${content}
+- 通知对象：${target}
+- 紧急程度：${urgency}
+- 语气偏好：${tone}
+${extra ? `- 补充：${extra}` : ''}
+
+请按下面格式输出，不要有任何多余说明：
+
+【通知正文】
+（可以直接发出去的完整通知消息）
+
+【一句话版本】
+（如果对方很忙，用这个更简短的版本）
+
+写的时候注意：
+- 不需要落款，不需要"此致敬礼"
+- 不要用"您"，用"你"
+- 结构清晰，重点突出，不要啰嗦
+- 如果有执行时间或截止时间，一定要说清楚
+- 正式严肃语气：用词准确，有条理，让人感觉认真对待；友好平和语气：像在跟同事说话，不那么硬邦邦
+- 紧急的通知，开头可以直接点明紧急程度`;
+
+  try {
+    const text = await callModel(prompt);
+    const fullMatch = text.match(/【通知正文】\s*([\s\S]*?)(?=【一句话版本】)/);
+    const shortMatch = text.match(/【一句话版本】\s*([\s\S]*?)$/);
+
+    // 保存历史
+    const noticeHistResults = [];
+    if (fullMatch) noticeHistResults.push({ label: '完整版', content: fullMatch[1].trim() });
+    if (shortMatch) noticeHistResults.push({ label: '精简版', content: shortMatch[1].trim() });
+    saveHistory('notice', content.slice(0, 30), noticeHistResults);
+
+    appendStrategyCard(resultEl, 'NOTICE · 通知', '根据你提供的信息生成了以下两个版本，按需使用', true);
+
+    const versions = [
+      { match: fullMatch, tagText: '完整版', tag: 'tone-notice' },
+      { match: shortMatch, tagText: '精简版', tag: 'tone-empathy' },
+    ];
+    const grid = document.createElement('div');
+    grid.className = 'results-grid';
+    versions.forEach(({ match, tag, tagText }) => {
+      if (!match) return;
+      const content = match[1].trim();
+      appendResultCard(grid, tagText, tag, content);
+    });
+    resultEl.appendChild(grid);
+  } catch(e) {
+    showError(resultEl, e.message);
+  } finally {
+    document.getElementById('noticeResetBtn').style.display = 'block';
+    setLoading('noticeBtn','noticeSpinner','noticeBtnText', false, '生成通知文本');
+  }
+}
+
+// ===== 场景三：我该怎么办 =====
+async function generateAdvice() {
+  const situation = document.getElementById('adviceSituation').value.trim();
+  if (!situation) { alert('请描述你遇到的情况'); return; }
+  if (!isProxyConfigured()) { showAdviceDemo(); return; }
+  const worry = document.getElementById('adviceWorry').value.trim();
+
+  setLoading('adviceBtn','adviceSpinner','adviceBtnText', true, '帮我分析一下');
+  const resultEl = document.getElementById('adviceResult');
+  clearNode(resultEl);
+
+  const prompt = `你是我的职场好朋友，在互联网公司工作多年，很懂职场里的人际关系和潜规则。我遇到一个让我拿不准的情况，需要你帮我分析一下该怎么办。
+
+我的情况：
+${situation}
+
+${worry ? `我的顾虑：${worry}` : ''}
+
+请按下面格式给我建议，不要有任何多余说明：
+
+【怎么看这个情况】
+（帮我分析一下这件事的本质是什么，我需要注意什么，不超过100字）
+
+【建议你这样做】
+（具体的行动建议，分步骤说清楚，让我知道下一步怎么做）
+
+【需要注意的坑】
+（这种情况下最容易踩的坑是什么，提醒我规避）
+
+说话的时候注意：
+- 像朋友说话，不要像顾问写报告
+- 要具体，不要说"你需要根据实际情况判断"这种废话
+- 如果有风险，直接说清楚，不要绕弯子
+- 考虑到我可能比较内向、不擅长强硬表达，给的建议要现实可操作`;
+
+  try {
+    const text = await callModel(prompt);
+    const analysisMatch = text.match(/【怎么看这个情况】\s*([\s\S]*?)(?=【建议你这样做】)/);
+    const actionMatch = text.match(/【建议你这样做】\s*([\s\S]*?)(?=【需要注意的坑】)/);
+    const warnMatch = text.match(/【需要注意的坑】\s*([\s\S]*?)$/);
+
+    // 保存历史
+    const adviceHistResults = [];
+    if (analysisMatch) adviceHistResults.push({ label: '怎么看这个情况', content: analysisMatch[1].trim() });
+    if (actionMatch) adviceHistResults.push({ label: '建议你这样做', content: actionMatch[1].trim() });
+    if (warnMatch) adviceHistResults.push({ label: '需要注意的坑', content: warnMatch[1].trim() });
+    saveHistory('advice', situation.slice(0, 30), adviceHistResults);
+
+    const section = document.createElement('div');
+    section.className = 'advice-section';
+
+    const blocks = [
+      { match: analysisMatch, label: '怎么看这个情况' },
+      { match: actionMatch, label: '建议你这样做' },
+      { match: warnMatch, label: '需要注意的坑' },
+    ];
+
+    blocks.forEach(({ match, label }) => {
+      if (!match) return;
+      appendAdviceBlock(section, label, match[1].trim());
+    });
+
+    resultEl.appendChild(section);
+  } catch(e) {
+    showError(resultEl, e.message);
+  } finally {
+    document.getElementById('adviceResetBtn').style.display = 'block';
+    setLoading('adviceBtn','adviceSpinner','adviceBtnText', false, '帮我分析一下');
+  }
+}
+
+// ===== UTILS =====
+function copyText(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '已复制 ✓'; btn.className = 'copy-btn copied';
+    setTimeout(() => { btn.textContent = '复制'; btn.className = 'copy-btn'; }, 2000);
+  });
+}
+
+// ===== 重新填写 =====
+function resetNudge() {
+  document.getElementById('nudgeTask').value = '';
+  document.getElementById('nudgeExtra').value = '';
+  ['nudgeRelation','nudgeChannel','nudgeDeadline'].forEach(id => {
+    const g = document.getElementById(id);
+    g.querySelectorAll('.seg-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+  });
+  document.getElementById('nudgeCount').querySelectorAll('.count-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+  document.getElementById('nudgeResult').innerHTML = `<div class="empty-state"><div class="empty-icon">📨</div><div class="empty-text">填写左侧信息<br>生成四种风格的催人话术</div></div>`;
+  document.getElementById('nudgeResetBtn').style.display = 'none';
+  document.getElementById('nudgeTask').focus();
+}
+function resetNotice() {
+  document.getElementById('noticeContent').value = '';
+  document.getElementById('noticeExtra').value = '';
+  ['noticeTarget','noticeUrgency','noticeTone'].forEach(id => {
+    const g = document.getElementById(id);
+    g.querySelectorAll('.seg-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+  });
+  document.getElementById('noticeResult').innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">填写左侧信息<br>生成可直接发出的通知</div></div>`;
+  document.getElementById('noticeResetBtn').style.display = 'none';
+  document.getElementById('noticeContent').focus();
+}
+function resetAdvice() {
+  document.getElementById('adviceSituation').value = '';
+  document.getElementById('adviceWorry').value = '';
+  document.getElementById('adviceResult').innerHTML = `<div class="empty-state"><div class="empty-icon">🤔</div><div class="empty-text">填写左侧信息<br>给你具体的判断和建议</div></div>`;
+  document.getElementById('adviceResetBtn').style.display = 'none';
+  document.getElementById('adviceSituation').focus();
+}
+
+// ===== 体验模式示例 =====
+function showNudgeDemo() {
+const resultEl = document.getElementById('nudgeResult');
+  clearNode(resultEl);
+
+  const demoTip = document.createElement('div');
+  demoTip.style.cssText = 'font-size:12px;font-family:var(--mono);color:var(--ink3);background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:8px 16px;display:flex;align-items:center;gap:8px';
+  demoTip.textContent = '● 示例效果展示 · 配置后端代理后可生成专属内容';
+  resultEl.appendChild(demoTip);
+
+  const inputCard0 = document.createElement('div');
+  inputCard0.style.cssText = 'background:var(--card);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:0';
+  inputCard0.innerHTML = '<div style="padding:10px 20px;background:var(--bg2);border-bottom:1px solid var(--border);font-size:10px;font-family:var(--mono);letter-spacing:0.1em;color:var(--ink3)">INPUT · 示例输入</div><div style="padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;font-size:13px"><div><span style=\"color:var(--ink3)\">推进的事</span><br><span>催对方提交本周工作进展</span></div><div><span style=\"color:var(--ink3)\">对方关系</span><br><span>平级同事</span></div><div><span style=\"color:var(--ink3)\">已催次数</span><br><span>催过1次</span></div><div><span style=\"color:var(--ink3)\">紧急程度</span><br><span>3天内</span></div></div>';
+  resultEl.appendChild(inputCard0);
+  appendStrategyCard(resultEl, 'STRATEGY · 沟通策略（示例）', '对方可能只是忘了，这次带上截止时间，语气平等提醒即可，不需要施压。');
+
+  const versions = [
+    { tag: 'tone-pro', tagText: '专业', content: '上次说的进展这边还没收到，周五前需要汇总，你那边今明两天能发我吗？' },
+    { tag: 'tone-empathy', tagText: '共情', content: '知道你最近事多，但进展那块周五要汇总了，方便的话今明发我一下～' },
+    { tag: 'tone-light', tagText: '活泼', content: '进展！进展！周五就要汇总了哈哈，你那边搞定了吗' },
+    { tag: 'tone-humble', tagText: '示弱', content: '我这边周五要交汇总，你的进展还没到，我有点卡住了，能先给我发吗？' },
+  ];
+  const grid = document.createElement('div');
+  grid.className = 'results-grid';
+  versions.forEach(({ tag, tagText, content }) => {
+    appendResultCard(grid, tagText, tag, content);
+  });
+  resultEl.appendChild(grid);
+
+  document.getElementById('nudgeResetBtn').style.display = 'none';
+}
+
+function showNoticeDemo() {
+  const resultEl = document.getElementById('noticeResult');
+  clearNode(resultEl);
+
+  const demoTip = document.createElement('div');
+  demoTip.style.cssText = 'font-size:12px;font-family:var(--mono);color:var(--ink3);background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:8px 16px;display:flex;align-items:center;gap:8px';
+  demoTip.textContent = '● 示例效果展示 · 配置后端代理后可生成专属内容';
+  resultEl.appendChild(demoTip);
+
+  const inputCard0 = document.createElement('div');
+  inputCard0.style.cssText = 'background:var(--card);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:0';
+  inputCard0.innerHTML = '<div style="padding:10px 20px;background:var(--bg2);border-bottom:1px solid var(--border);font-size:10px;font-family:var(--mono);letter-spacing:0.1em;color:var(--ink3)">INPUT · 示例输入</div><div style="padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;font-size:13px"><div style=\"grid-column:1/-1\"><span style=\"color:var(--ink3)\">通知内容</span><br><span>下周一起每日站会改到9:30，请全员知悉</span></div><div><span style=\"color:var(--ink3)\">通知对象</span><br><span>全体成员</span></div><div><span style=\"color:var(--ink3)\">语气偏好</span><br><span>友好平和</span></div></div>';
+  resultEl.appendChild(inputCard0);
+  appendStrategyCard(resultEl, 'NOTICE · 通知（示例）', '根据你提供的信息生成了以下两个版本，按需使用', true);
+
+  const versions = [
+    { tag: 'tone-notice', tagText: '完整版', content: '大家好，从下周一起，每日站会时间调整为 9:30，请大家同步更新日历。\n\n新时间：每日 9:30，地点不变\n\n如有冲突请提前告知，谢谢配合～' },
+    { tag: 'tone-empathy', tagText: '精简版', content: '通知：下周一起每日站会改到 9:30，请大家知悉并更新日历。' },
+  ];
+  const grid = document.createElement('div');
+  grid.className = 'results-grid';
+  versions.forEach(({ tag, tagText, content }) => {
+    appendResultCard(grid, tagText, tag, content);
+  });
+  resultEl.appendChild(grid);
+
+  document.getElementById('noticeResetBtn').style.display = 'none';
+}
+
+function showAdviceDemo() {
+  const resultEl = document.getElementById('adviceResult');
+  clearNode(resultEl);
+
+  const demoTip = document.createElement('div');
+  demoTip.style.cssText = 'font-size:12px;font-family:var(--mono);color:var(--ink3);background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:8px 16px;display:flex;align-items:center;gap:8px';
+  demoTip.textContent = '● 示例效果展示 · 配置后端代理后可生成专属内容';
+  resultEl.appendChild(demoTip);
+
+  const inputCard0 = document.createElement('div');
+  inputCard0.style.cssText = 'background:var(--card);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:0';
+  inputCard0.innerHTML = '<div style="padding:10px 20px;background:var(--bg2);border-bottom:1px solid var(--border);font-size:10px;font-family:var(--mono);letter-spacing:0.1em;color:var(--ink3)">INPUT · 示例输入</div><div style="padding:16px 20px;font-size:13px;line-height:1.7"><span style=\"color:var(--ink3)\">遇到什么事了</span><br><span>领导让我负责一个新项目，但范围说得很模糊，不知道该直接开始还是先拉会对齐</span></div>';
+  resultEl.appendChild(inputCard0);
+  const blocks = [
+    { label: '怎么看这个情况', content: '这种情况很常见——领导给了任务但没说清楚边界，本质上是他想看你怎么推进，同时也没想好细节。你现在最大的风险不是做错，而是闷头做了一堆，方向跑偏了再返工。' },
+    { label: '建议你这样做', content: '1. 先自己整理一版理解：把你对这个项目的目标、范围、第一步行动写下来，哪怕一页纸\n2. 找领导做一次简短对齐：不要说我不太懂，而是说我梳理了一下，想跟你确认方向\n3. 把你的理解发给他，让他说哪里不对——这样对齐效率最高，也显得你主动靠谱' },
+    { label: '需要注意的坑', content: '不要等领导主动来找你说清楚，大概率他很忙，你等到项目该推进了还没对齐，反而变成你的问题。主动推一次，哪怕他只改了一个点，你也有了明确的方向。' },
+  ];
+
+  const section = document.createElement('div');
+  section.className = 'advice-section';
+  blocks.forEach(({ label, content }) => {
+    appendAdviceBlock(section, label, content);
+  });
+  resultEl.appendChild(section);
+
+  document.getElementById('adviceResetBtn').style.display = 'none';
+}
+
+// ===== 历史记录 =====
+const HISTORY_KEY = 'gongwei_history';
+const MAX_HISTORY = 20;
+
+function saveHistory(scene, summary, results) {
+  let history = getHistory();
+  const record = {
+    id: Date.now(),
+    scene,
+    summary,
+    results, // [{label, content}]
+    time: new Date().toLocaleString('zh-CN', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' })
+  };
+  history.unshift(record);
+  if (history.length > MAX_HISTORY) history = history.slice(0, MAX_HISTORY);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+}
+
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; }
+}
+
+function toggleHistory(scene) {
+  const panel = document.getElementById(scene + 'History');
+  const resultPanel = document.getElementById(scene + 'Result');
+  const btn = document.getElementById(scene + 'HistBtn');
+  const isOpen = panel.classList.contains('visible');
+  if (isOpen) {
+    panel.classList.remove('visible');
+    resultPanel.classList.remove('slide-out');
+    btn.classList.remove('active');
+    btn.textContent = '历史记录';
+  } else {
+    renderHistoryPanel(scene);
+    panel.classList.add('visible');
+    resultPanel.classList.add('slide-out');
+    btn.classList.add('active');
+    btn.textContent = '← 返回';
+  }
+}
+
+function renderHistoryPanel(scene) {
+  const panel = document.getElementById(scene + 'History');
+  const all = getHistory().filter(r => r.scene === scene);
+  const sceneNames = { nudge: '催人', notice: '通知', advice: '怎么办' };
+  const tagClass = { nudge: 'htag-nudge', notice: 'htag-notice', advice: 'htag-advice' };
+  clearNode(panel);
+  const header = document.createElement('div');
+  header.className = 'history-header';
+  appendText(header, 'history-title', '历史记录');
+  if (all.length) {
+    const clearBtn = document.createElement('button');
+    clearBtn.className = 'history-clear';
+    clearBtn.type = 'button';
+    clearBtn.textContent = '清空';
+    clearBtn.addEventListener('click', () => clearHistory(scene));
+    header.appendChild(clearBtn);
+  }
+  panel.appendChild(header);
+  if (!all.length) {
+    appendText(panel, 'history-empty', '暂无历史记录');
+    return;
+  }
+  all.forEach(record => {
+    const item = document.createElement('div');
+    item.className = 'history-item';
+    const itemHeader = document.createElement('div');
+    itemHeader.className = 'history-item-header';
+    itemHeader.addEventListener('click', () => toggleHistoryItem(itemHeader));
+    const meta = document.createElement('div');
+    meta.className = 'history-item-meta';
+    const sceneTag = document.createElement('span');
+    sceneTag.className = `history-scene-tag ${tagClass[scene]}`;
+    sceneTag.textContent = sceneNames[scene];
+    const summary = document.createElement('span');
+    summary.className = 'history-summary';
+    summary.textContent = record.summary;
+    meta.append(sceneTag, summary);
+    const time = document.createElement('span');
+    time.className = 'history-time';
+    time.textContent = record.time;
+    itemHeader.append(meta, time);
+    const body = document.createElement('div');
+    body.className = 'history-item-body';
+    record.results.forEach(r => {
+      const block = document.createElement('div');
+      block.className = 'history-result-block';
+      appendText(block, 'history-result-label', r.label);
+      appendText(block, 'history-result-text', r.content);
+      body.appendChild(block);
+    });
+    item.append(itemHeader, body);
+    panel.appendChild(item);
+  });
+}
+
+function toggleHistoryItem(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+function clearHistory(scene) {
+  if (!confirm('确认清空该场景的历史记录？')) return;
+  let history = getHistory().filter(r => r.scene !== scene);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  renderHistoryPanel(scene);
+}
+
+// 滚动时隐藏悬浮按钮
+let scrollTimer = null;
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('floatBack');
+  if (!btn) return;
+  btn.classList.add('hidden');
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(() => {
+    btn.classList.remove('hidden');
+  }, 800);
+}, { passive: true });
+</script>
+<button class="float-back" id="floatBack" onclick="goHome()" style="display:none">← 返回首页</button>
+</body>
+</html>
